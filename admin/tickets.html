@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tickets — Rail Radar Admin</title>
+  <link rel="stylesheet" href="../css/main.css" /><link rel="stylesheet" href="../css/admin.css" />
+</head>
+<body class="admin-body">
+<div class="admin-layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo"><div class="sidebar-logo-icon">🚂</div><div><div class="sidebar-brand">Rail Radar</div><div class="sidebar-brand-sub">Admin Command Center</div></div></div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-label">Overview</div>
+      <a href="index.html"    class="sidebar-link"><span class="sidebar-link-icon">📊</span> Dashboard</a>
+      <div class="sidebar-section-label">Management</div>
+      <a href="trains.html"    class="sidebar-link"><span class="sidebar-link-icon">🚂</span> Manage Trains</a>
+      <a href="schedules.html" class="sidebar-link"><span class="sidebar-link-icon">📅</span> Schedules</a>
+      <a href="stations.html"  class="sidebar-link"><span class="sidebar-link-icon">🏛️</span> Stations</a>
+      <a href="tickets.html"   class="sidebar-link active"><span class="sidebar-link-icon">🎫</span> Tickets</a>
+      <div class="sidebar-section-label">System</div>
+      <a href="reports.html"   class="sidebar-link"><span class="sidebar-link-icon">📋</span> Reports</a>
+      <a href="../index.html"  class="sidebar-link"><span class="sidebar-link-icon">🌐</span> Passenger Portal</a>
+    </nav>
+    <div class="sidebar-footer"><div class="admin-user"><div class="admin-avatar">RM</div><div><div class="admin-name">Rajesh Mishra</div><div class="admin-role">Super Admin</div></div></div></div>
+  </aside>
+
+  <div class="admin-main">
+    <header class="admin-topbar">
+      <div class="topbar-title">🎫 Ticket Management</div>
+      <div class="topbar-right">
+        <div class="topbar-time" id="liveTime">--:--</div>
+        <button class="admin-btn admin-btn-ghost" onclick="exportCSV()">⬇ Export CSV</button>
+      </div>
+    </header>
+
+    <main class="admin-content">
+      <!-- KPI Cards -->
+      <div class="kpi-grid" id="ticketKPIs"></div>
+
+      <!-- Filters -->
+      <div class="admin-card" style="margin-bottom:var(--space-6);">
+        <div class="admin-card-body" style="display:flex;gap:var(--space-4);flex-wrap:wrap;">
+          <input type="text" class="admin-form-input" id="tkSearch" placeholder="Search by PNR, passenger, or train..." oninput="filterTickets()" style="flex:1;min-width:200px;" />
+          <select class="admin-form-input admin-form-select" id="tkStatus" onchange="filterTickets()" style="width:160px;">
+            <option value="">All Status</option>
+            <option>Confirmed</option><option>Cancelled</option><option>Completed</option>
+          </select>
+          <select class="admin-form-input admin-form-select" id="tkClass" onchange="filterTickets()" style="width:140px;">
+            <option value="">All Classes</option>
+            <option>1AC</option><option>2AC</option><option>3AC</option><option>SL</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <div class="admin-card-title">All Booked Tickets</div>
+          <span class="admin-badge admin-badge-blue" id="tkCount">0 tickets</span>
+        </div>
+        <div id="emptyState" style="display:none;text-align:center;padding:var(--space-12);color:var(--admin-muted);">
+          <div style="font-size:3rem;margin-bottom:var(--space-4);">🎫</div>
+          <div style="font-size:var(--text-lg);font-weight:600;color:var(--admin-text);margin-bottom:var(--space-2);">No Tickets Yet</div>
+          <div style="font-size:var(--text-sm);">Tickets booked via the Passenger Portal will appear here.</div>
+        </div>
+        <div style="overflow-x:auto;" id="tableWrap">
+          <table class="admin-table">
+            <thead><tr>
+              <th>PNR</th><th>Passenger</th><th>Train</th><th>Journey</th>
+              <th>Date</th><th>Class</th><th>Seat</th><th>Fare</th><th>Status</th>
+            </tr></thead>
+            <tbody id="ticketsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="../js/data.js"></script>
+<script>
+let allTickets = [], displayTickets = [];
+
+document.addEventListener('DOMContentLoaded', () => {
+  setInterval(() => { document.getElementById('liveTime').textContent = new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}); }, 1000);
+  allTickets = RR.DB.getTickets();
+  displayTickets = [...allTickets];
+  renderKPIs(); renderTable();
+});
+
+function renderKPIs() {
+  const confirmed  = allTickets.filter(t => t.status === 'Confirmed').length;
+  const cancelled  = allTickets.filter(t => t.status === 'Cancelled').length;
+  const completed  = allTickets.filter(t => t.status === 'Completed').length;
+  const revenue    = allTickets.filter(t => t.status !== 'Cancelled').reduce((s,t) => s + (t.fare||0), 0);
+  document.getElementById('ticketKPIs').innerHTML = `
+    <div class="kpi-card accent-green"><div class="kpi-icon">✅</div><div class="kpi-label">Confirmed</div><div class="kpi-value">${confirmed}</div></div>
+    <div class="kpi-card accent-red"><div class="kpi-icon">❌</div><div class="kpi-label">Cancelled</div><div class="kpi-value">${cancelled}</div></div>
+    <div class="kpi-card accent-blue"><div class="kpi-icon">🏁</div><div class="kpi-label">Completed</div><div class="kpi-value">${completed}</div></div>
+    <div class="kpi-card accent-orange"><div class="kpi-icon">💰</div><div class="kpi-label">Total Revenue</div><div class="kpi-value">${RR.formatCurrency(revenue)}</div></div>`;
+}
+
+function filterTickets() {
+  const q   = document.getElementById('tkSearch').value.toLowerCase();
+  const st  = document.getElementById('tkStatus').value;
+  const cls = document.getElementById('tkClass').value;
+  displayTickets = allTickets.filter(t => {
+    const train = RR.TRAINS.find(tr => tr.train_id === t.train_id);
+    const name  = (t.passenger?.full_name || '').toLowerCase();
+    const pnr   = (t.pnr_number || '').toLowerCase();
+    const tn    = (train?.train_name || '').toLowerCase();
+    return (!q || name.includes(q) || pnr.includes(q) || tn.includes(q))
+        && (!st  || t.status === st)
+        && (!cls || t.coach_class === cls);
+  });
+  renderTable();
+}
+
+function renderTable() {
+  document.getElementById('tkCount').textContent = `${displayTickets.length} tickets`;
+  const statusBadge = { Confirmed:'admin-badge-green', Cancelled:'admin-badge-red', Completed:'admin-badge-gray' };
+  if (!displayTickets.length) {
+    document.getElementById('emptyState').style.display = 'block';
+    document.getElementById('tableWrap').style.display = 'none';
+    return;
+  }
+  document.getElementById('emptyState').style.display = 'none';
+  document.getElementById('tableWrap').style.display = '';
+  document.getElementById('ticketsBody').innerHTML = displayTickets.map(t => {
+    const train = RR.TRAINS.find(tr => tr.train_id === t.train_id);
+    return `<tr>
+      <td><span style="font-family:var(--font-heading);font-weight:800;color:var(--admin-accent);letter-spacing:.04em;">${t.pnr_number}</span></td>
+      <td><div style="font-weight:600;color:var(--white);">${t.passenger?.full_name || '—'}</div><div style="font-size:var(--text-xs);color:var(--admin-muted);">${t.passenger?.age ? t.passenger.age + ' yrs' : ''} ${t.passenger?.gender||''}</div></td>
+      <td><div style="font-weight:600;color:var(--white);">${train?.train_name||'N/A'}</div><div style="font-size:var(--text-xs);color:var(--admin-muted);">${train?.train_number||''}</div></td>
+      <td><span style="font-weight:700;color:var(--admin-accent);">${t.source_code}</span> → <span style="color:var(--admin-accent2);">${t.dest_code}</span></td>
+      <td style="color:var(--admin-muted);font-size:var(--text-xs);">${t.journey_date}</td>
+      <td><span class="admin-badge admin-badge-blue">${t.coach_class}</span></td>
+      <td style="color:var(--admin-muted);">${t.seat_number}</td>
+      <td style="font-weight:700;color:var(--admin-green);">${RR.formatCurrency(t.fare||0)}</td>
+      <td><span class="admin-badge ${statusBadge[t.status]||'admin-badge-gray'}">${t.status}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function exportCSV() {
+  if (!displayTickets.length) { alert('No tickets to export.'); return; }
+  const rows = [['PNR','Passenger','Train','From','To','Date','Class','Seat','Fare','Status']];
+  displayTickets.forEach(t => {
+    const train = RR.TRAINS.find(tr => tr.train_id === t.train_id);
+    rows.push([t.pnr_number, t.passenger?.full_name||'', train?.train_name||'', t.source_code, t.dest_code, t.journey_date, t.coach_class, t.seat_number, t.fare||0, t.status]);
+  });
+  const csv = rows.map(r => r.join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = 'rail_radar_tickets.csv';
+  a.click();
+}
+</script>
+</body>
+</html>

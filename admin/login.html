@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Login — Rail Radar</title>
+  <meta name="description" content="Rail Radar Admin Command Center — secure login." />
+  <link rel="stylesheet" href="../css/main.css" />
+  <link rel="stylesheet" href="../css/admin.css" />
+  <style>
+    body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+           background: var(--admin-bg); font-family: var(--font-body); overflow:hidden; }
+
+    /* Animated background blobs */
+    .login-bg {
+      position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden;
+    }
+    .blob {
+      position:absolute; border-radius:50%; filter:blur(90px); opacity:.18; animation: floatBlob 8s ease-in-out infinite alternate;
+    }
+    .blob-1 { width:520px;height:520px; background:var(--admin-accent);  top:-180px; left:-120px; animation-delay:0s; }
+    .blob-2 { width:420px;height:420px; background:var(--admin-accent2); bottom:-140px; right:-100px; animation-delay:-3s; }
+    .blob-3 { width:300px;height:300px; background:var(--admin-green);   top:40%; left:55%; animation-delay:-5s; }
+    @keyframes floatBlob {
+      from { transform: translate(0,0) scale(1); }
+      to   { transform: translate(30px,20px) scale(1.08); }
+    }
+
+    /* Card */
+    .login-card {
+      position:relative; z-index:1;
+      background: var(--admin-surface);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 24px;
+      padding: 48px 44px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 32px 80px rgba(0,0,0,.5);
+    }
+
+    .login-logo {
+      display:flex; align-items:center; gap:14px; margin-bottom:32px;
+    }
+    .login-logo-icon {
+      width:52px; height:52px;
+      background: linear-gradient(135deg,var(--admin-accent),var(--admin-accent2));
+      border-radius:14px;
+      display:flex; align-items:center; justify-content:center;
+      font-size:1.6rem;
+      box-shadow: 0 8px 24px rgba(249,115,22,.3);
+    }
+    .login-brand { font-family:var(--font-heading); font-size:1.5rem; font-weight:800; color:var(--white); }
+    .login-brand-sub { font-size:var(--text-xs); color:var(--admin-muted); margin-top:2px; }
+
+    .login-title { font-size:var(--text-xl); font-weight:700; color:var(--white); margin-bottom:6px; }
+    .login-sub   { font-size:var(--text-sm); color:var(--admin-muted); margin-bottom:32px; }
+
+    .login-group { margin-bottom:20px; }
+    .login-label { display:block; font-size:var(--text-xs); font-weight:600; color:var(--admin-muted);
+                   text-transform:uppercase; letter-spacing:.05em; margin-bottom:8px; }
+    .login-input {
+      width:100%; box-sizing:border-box;
+      background: rgba(255,255,255,.05);
+      border: 1.5px solid rgba(255,255,255,.1);
+      border-radius:10px;
+      padding:12px 16px;
+      font-size:var(--text-sm);
+      color:var(--white);
+      outline:none;
+      transition:border-color .2s, box-shadow .2s;
+    }
+    .login-input::placeholder { color:var(--admin-muted); }
+    .login-input:focus {
+      border-color:var(--admin-accent);
+      box-shadow: 0 0 0 3px rgba(249,115,22,.15);
+    }
+
+    .login-btn {
+      width:100%; padding:14px;
+      background: linear-gradient(135deg, var(--admin-accent), #ea580c);
+      color:var(--white); font-weight:700; font-size:var(--text-sm);
+      border:none; border-radius:10px; cursor:pointer;
+      transition: all .2s;
+      margin-top:8px;
+      display:flex; align-items:center; justify-content:center; gap:8px;
+    }
+    .login-btn:hover { transform:translateY(-1px); box-shadow:0 8px 24px rgba(249,115,22,.35); }
+    .login-btn:active { transform:translateY(0); }
+    .login-btn:disabled { opacity:.6; cursor:not-allowed; transform:none; }
+
+    .login-error {
+      background: rgba(239,68,68,.12);
+      border: 1px solid rgba(239,68,68,.3);
+      border-radius:8px;
+      padding:10px 14px;
+      font-size:var(--text-xs);
+      color:#f87171;
+      margin-bottom:20px;
+      display:none;
+    }
+
+    .login-hint {
+      margin-top:28px;
+      padding:14px;
+      background:rgba(255,255,255,.04);
+      border-radius:10px;
+      font-size:var(--text-xs);
+      color:var(--admin-muted);
+      line-height:1.7;
+    }
+    .login-hint strong { color:var(--admin-text); }
+  </style>
+</head>
+<body>
+
+<div class="login-bg">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+</div>
+
+<div class="login-card">
+  <div class="login-logo">
+    <div class="login-logo-icon">🚂</div>
+    <div>
+      <div class="login-brand">Rail Radar</div>
+      <div class="login-brand-sub">Admin Command Center</div>
+    </div>
+  </div>
+
+  <div class="login-title">Welcome back</div>
+  <div class="login-sub">Sign in to access the admin dashboard</div>
+
+  <div class="login-error" id="loginError">❌ Invalid username or password. Please try again.</div>
+
+  <form id="loginForm" onsubmit="handleLogin(event)">
+    <div class="login-group">
+      <label class="login-label" for="loginUser">Username</label>
+      <input class="login-input" type="text" id="loginUser" placeholder="e.g. admin" autocomplete="username" required />
+    </div>
+    <div class="login-group">
+      <label class="login-label" for="loginPass">Password</label>
+      <input class="login-input" type="password" id="loginPass" placeholder="••••••••••" autocomplete="current-password" required />
+    </div>
+
+    <button class="login-btn" type="submit" id="loginBtn">
+      <span id="btnText">🔐 Sign In</span>
+    </button>
+  </form>
+
+  <div class="login-hint">
+    <strong>Demo credentials:</strong><br>
+    Username: <strong>admin</strong> &nbsp;|&nbsp; Password: <strong>railradar@2025</strong>
+  </div>
+
+  <a href="../index.html" style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:20px;padding:11px;border-radius:10px;border:1.5px solid rgba(255,255,255,.1);color:var(--admin-muted);font-size:var(--text-xs);font-weight:600;transition:all .2s;text-decoration:none;" onmouseover="this.style.borderColor='rgba(255,255,255,.25)';this.style.color='var(--white)'" onmouseout="this.style.borderColor='rgba(255,255,255,.1)';this.style.color='var(--admin-muted)'">
+    ← Back to Passenger Portal
+  </a>
+</div>
+
+<script src="../js/admin-auth.js"></script>
+<script>
+  // If already logged in, skip login page
+  if (window.RR_AUTH.getSession()) {
+    window.location.replace('index.html');
+  }
+
+  function handleLogin(e) {
+    e.preventDefault();
+    const user = document.getElementById('loginUser').value.trim();
+    const pass = document.getElementById('loginPass').value;
+    const btn  = document.getElementById('loginBtn');
+    const err  = document.getElementById('loginError');
+
+    btn.disabled = true;
+    document.getElementById('btnText').textContent = 'Signing in…';
+    err.style.display = 'none';
+
+    // Simulate a slight delay for realism
+    setTimeout(() => {
+      const ok = window.RR_AUTH.login(user, pass);
+      if (ok) {
+        document.getElementById('btnText').textContent = '✅ Success!';
+        setTimeout(() => window.location.replace('index.html'), 500);
+      } else {
+        err.style.display = 'block';
+        btn.disabled = false;
+        document.getElementById('btnText').textContent = '🔐 Sign In';
+        document.getElementById('loginPass').value = '';
+        document.getElementById('loginPass').focus();
+      }
+    }, 600);
+  }
+</script>
+</body>
+</html>

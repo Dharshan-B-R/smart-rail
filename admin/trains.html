@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manage Trains — Rail Radar Admin</title>
+  <link rel="stylesheet" href="../css/main.css" /><link rel="stylesheet" href="../css/admin.css" />
+</head>
+<body class="admin-body">
+<script src="../js/admin-auth.js"></script>
+<div class="admin-layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo"><div class="sidebar-logo-icon">🚂</div><div><div class="sidebar-brand">Rail Radar</div><div class="sidebar-brand-sub">Admin Command Center</div></div></div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-label">Overview</div>
+      <a href="index.html" class="sidebar-link"><span class="sidebar-link-icon">📊</span> Dashboard</a>
+      <div class="sidebar-section-label">Management</div>
+      <a href="trains.html"    class="sidebar-link active"><span class="sidebar-link-icon">🚂</span> Manage Trains</a>
+      <a href="schedules.html" class="sidebar-link"><span class="sidebar-link-icon">📅</span> Schedules</a>
+      <a href="stations.html"  class="sidebar-link"><span class="sidebar-link-icon">🏛️</span> Stations</a>
+      <a href="tickets.html"   class="sidebar-link"><span class="sidebar-link-icon">🎫</span> Tickets</a>
+      <div class="sidebar-section-label">System</div>
+      <a href="reports.html"   class="sidebar-link"><span class="sidebar-link-icon">📋</span> Reports</a>
+      <a href="../index.html"  class="sidebar-link"><span class="sidebar-link-icon">🌐</span> Passenger Portal</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="admin-user"><div class="admin-avatar" id="sidebarAvatar">RM</div><div><div class="admin-name" id="sidebarName">—</div><div class="admin-role" id="sidebarRole">—</div></div></div>
+      <button onclick="window.RR_AUTH.logout()" style="margin-top:12px;width:100%;padding:8px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.25);border-radius:8px;color:#f87171;font-size:var(--text-xs);font-weight:600;cursor:pointer;">🚪 Logout</button>
+    </div>
+  </aside>
+
+  <div class="admin-main">
+    <header class="admin-topbar">
+      <div class="topbar-title">🚂 Manage Trains</div>
+      <div class="topbar-right">
+        <div class="topbar-time" id="liveTime">--:--</div>
+        <button class="admin-btn admin-btn-primary" onclick="openAddModal()">+ Add New Train</button>
+      </div>
+    </header>
+
+    <main class="admin-content">
+      <!-- Stats -->
+      <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);">
+        <div class="kpi-card accent-green"><div class="kpi-icon">✅</div><div class="kpi-label">Active Trains</div><div class="kpi-value" id="activeCount">0</div></div>
+        <div class="kpi-card accent-orange"><div class="kpi-icon">🔧</div><div class="kpi-label">Under Maintenance</div><div class="kpi-value" id="maintenanceCount">0</div></div>
+        <div class="kpi-card accent-purple"><div class="kpi-icon">🚂</div><div class="kpi-label">Total Fleet</div><div class="kpi-value" id="totalCount">0</div></div>
+      </div>
+
+      <!-- Search + Filter -->
+      <div class="admin-card" style="margin-bottom:var(--space-6);">
+        <div class="admin-card-body" style="display:flex;gap:var(--space-4);">
+          <input type="text" class="admin-form-input" id="trainSearch" placeholder="Search by train name or number..." oninput="filterTrains()" style="flex:1;" />
+          <select class="admin-form-input admin-form-select admin-form-input" id="typeFilter" onchange="filterTrains()" style="width:200px;">
+            <option value="">All Types</option>
+            <option>Rajdhani</option><option>Shatabdi</option><option>Vande Bharat</option>
+            <option>Duronto</option><option>Superfast</option><option>Express</option>
+          </select>
+          <select class="admin-form-input admin-form-select" id="statusFilter" onchange="filterTrains()" style="width:160px;">
+            <option value="">All Status</option>
+            <option>Active</option><option>Maintenance</option><option>Cancelled</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Trains Table -->
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <div class="admin-card-title">All Trains</div>
+          <span class="admin-badge admin-badge-blue" id="trainCountBadge">15 trains</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="admin-table">
+            <thead><tr>
+              <th>Train No.</th><th>Train Name</th><th>Type</th>
+              <th>1AC</th><th>2AC</th><th>3AC</th><th>SL</th>
+              <th>Status</th><th>Actions</th>
+            </tr></thead>
+            <tbody id="trainsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Add Train Modal -->
+<div class="modal-overlay hidden" id="addModal">
+  <div class="modal" style="background:var(--admin-surface);color:var(--admin-text);max-width:560px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-6);">
+      <h3 style="font-size:var(--text-xl);font-weight:800;color:var(--white);">Add New Train</h3>
+      <button onclick="closeAddModal()" style="color:var(--admin-muted);font-size:1.3rem;">✕</button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4);">
+      <div class="form-group"><label class="form-label" style="color:var(--admin-muted);">Train Number</label><input type="text" class="admin-form-input" id="new-number" placeholder="e.g. 12350" /></div>
+      <div class="form-group"><label class="form-label" style="color:var(--admin-muted);">Train Name</label><input type="text" class="admin-form-input" id="new-name" placeholder="e.g. Rajdhani Express" /></div>
+      <div class="form-group"><label class="form-label" style="color:var(--admin-muted);">Type</label>
+        <select class="admin-form-input admin-form-select" id="new-type">
+          <option>Rajdhani</option><option>Shatabdi</option><option>Vande Bharat</option><option>Duronto</option><option>Superfast</option><option>Express</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label" style="color:var(--admin-muted);">1AC Seats</label><input type="number" class="admin-form-input" id="new-1ac" value="18" min="0" /></div>
+      <div class="form-group"><label class="form-label" style="color:var(--admin-muted);">2AC Seats</label><input type="number" class="admin-form-input" id="new-2ac" value="72" min="0" /></div>
+      <div class="form-group"><label class="form-label" style="color:var(--admin-muted);">3AC Seats</label><input type="number" class="admin-form-input" id="new-3ac" value="216" min="0" /></div>
+      <div class="form-group" style="grid-column:1/-1;"><label class="form-label" style="color:var(--admin-muted);">Sleeper Seats</label><input type="number" class="admin-form-input" id="new-sl" value="432" min="0" /></div>
+    </div>
+    <div style="display:flex;gap:var(--space-4);margin-top:var(--space-6);">
+      <button class="admin-btn admin-btn-ghost w-full" style="justify-content:center;" onclick="closeAddModal()">Cancel</button>
+      <button class="admin-btn admin-btn-primary w-full" style="justify-content:center;" onclick="addTrain()">Add Train to DB</button>
+    </div>
+    <div style="margin-top:var(--space-4);font-size:var(--text-xs);color:var(--admin-muted);">
+      💾 In production: calls <code style="color:var(--admin-accent);">POST /api/admin/trains</code> → executes <code>INSERT INTO Train ...</code>
+    </div>
+  </div>
+</div>
+
+<script src="../js/data.js"></script>
+<script>
+let displayTrains = [...RR.TRAINS];
+
+document.addEventListener('DOMContentLoaded', () => {
+  setInterval(() => { document.getElementById('liveTime').textContent = new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}); }, 1000);
+  renderStats(); renderTable();
+});
+
+function renderStats() {
+  document.getElementById('activeCount').textContent = RR.TRAINS.filter(t=>t.status==='Active').length;
+  document.getElementById('maintenanceCount').textContent = RR.TRAINS.filter(t=>t.status==='Maintenance').length;
+  document.getElementById('totalCount').textContent = RR.TRAINS.length;
+}
+
+function filterTrains() {
+  const q    = document.getElementById('trainSearch').value.toLowerCase();
+  const type = document.getElementById('typeFilter').value;
+  const stat = document.getElementById('statusFilter').value;
+  displayTrains = RR.TRAINS.filter(t =>
+    (!q    || t.train_name.toLowerCase().includes(q) || t.train_number.includes(q)) &&
+    (!type || t.train_type === type) &&
+    (!stat || t.status === stat)
+  );
+  renderTable();
+}
+
+function renderTable() {
+  document.getElementById('trainCountBadge').textContent = `${displayTrains.length} trains`;
+  const typeBadge = { 'Rajdhani':'admin-badge-red','Shatabdi':'admin-badge-blue','Vande Bharat':'admin-badge-green','Duronto':'admin-badge-orange','Superfast':'admin-badge-blue','Express':'admin-badge-gray' };
+  const statBadge = { 'Active':'admin-badge-green','Maintenance':'admin-badge-orange','Cancelled':'admin-badge-red' };
+  document.getElementById('trainsTableBody').innerHTML = displayTrains.map(t => `
+    <tr>
+      <td><span style="font-family:var(--font-heading);font-weight:800;color:var(--admin-accent);">${t.train_number}</span></td>
+      <td><span style="font-weight:600;color:var(--white);">${t.train_name}</span></td>
+      <td><span class="admin-badge ${typeBadge[t.train_type]||'admin-badge-gray'}">${t.train_type}</span></td>
+      <td style="color:var(--admin-muted);">${t.seats_1ac||0}</td>
+      <td style="color:var(--admin-muted);">${t.seats_2ac||0}</td>
+      <td style="color:var(--admin-muted);">${t.seats_3ac||0}</td>
+      <td style="color:var(--admin-muted);">${t.seats_sl||0}</td>
+      <td><span class="admin-badge ${statBadge[t.status]||'admin-badge-gray'}">${t.status}</span></td>
+      <td style="display:flex;gap:8px;">
+        <button class="admin-btn admin-btn-ghost" style="font-size:var(--text-xs);padding:4px 10px;" onclick="toggleStatus(${t.train_id})">Toggle Status</button>
+      </td>
+    </tr>`).join('');
+}
+
+function toggleStatus(id) {
+  const t = RR.TRAINS.find(t=>t.train_id===id);
+  if (!t) return;
+  t.status = t.status==='Active' ? 'Maintenance' : 'Active';
+  renderStats(); filterTrains();
+  showToast(`${t.train_name} status updated to ${t.status}.`, 'success');
+}
+
+function openAddModal()  { document.getElementById('addModal').classList.remove('hidden'); }
+function closeAddModal() { document.getElementById('addModal').classList.add('hidden'); }
+function addTrain() {
+  const num  = document.getElementById('new-number').value.trim();
+  const name = document.getElementById('new-name').value.trim();
+  if (!num || !name) { showToast('Train number and name are required.','error'); return; }
+  const newTrain = {
+    train_id: RR.TRAINS.length + 1,
+    train_number: num, train_name: name,
+    train_type: document.getElementById('new-type').value,
+    seats_1ac: +document.getElementById('new-1ac').value,
+    seats_2ac: +document.getElementById('new-2ac').value,
+    seats_3ac: +document.getElementById('new-3ac').value,
+    seats_sl:  +document.getElementById('new-sl').value,
+    status: 'Active'
+  };
+  RR.TRAINS.push(newTrain);
+  closeAddModal(); renderStats(); filterTrains();
+  showToast(`✅ Train ${name} (${num}) added successfully!`, 'success');
+}
+document.getElementById('addModal').addEventListener('click',function(e){if(e.target===this)closeAddModal();});
+
+function showToast(msg,type='info') {
+  const icons={success:'✅',error:'❌',info:'ℹ️'};
+  const c=document.createElement('div'); c.className=`toast ${type}`;
+  c.innerHTML=`<span>${icons[type]}</span><span>${msg}</span>`;
+  c.style.cssText='position:fixed;top:20px;right:20px;z-index:9999;display:flex;align-items:center;gap:12px;padding:14px 20px;background:var(--admin-surface);border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,.4);border-left:4px solid var(--admin-accent);font-size:14px;color:var(--admin-text);animation:slideInRight .25s forwards;';
+  document.body.appendChild(c); setTimeout(()=>c.remove(),4000);
+}
+</script>
+</body>
+</html>

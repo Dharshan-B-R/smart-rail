@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Bookings — Rail Radar</title>
+  <meta name="description" content="View and manage all your Rail Radar train ticket bookings." />
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/portal.css" />
+  <style>
+    .bookings-tabs { display:flex; gap:var(--space-2); margin-bottom:var(--space-6); }
+    .b-tab { padding:var(--space-2) var(--space-5);border-radius:var(--radius-full);font-size:var(--text-sm);font-weight:600;color:var(--gray-600);border:1.5px solid var(--gray-200);transition:all var(--transition-fast);cursor:pointer; }
+    .b-tab.active { background:var(--rr-blue-700);color:white;border-color:var(--rr-blue-700); }
+    .empty-state { text-align:center;padding:var(--space-16); }
+  </style>
+</head>
+<body>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ══ NAV ══════════════════════════════════════════════════ -->
+<nav class="nav" id="mainNav">
+  <div class="container"><div class="nav-inner">
+    <a href="index.html" class="nav-logo"><div class="nav-logo-icon">🚂</div>Rail Radar</a>
+    <div class="nav-links">
+      <a href="index.html"       class="nav-link">Home</a>
+      <a href="search.html"      class="nav-link">Train Search</a>
+      <a href="my-bookings.html" class="nav-link active">My Bookings</a>
+    </div>
+    <div class="nav-actions">
+      <a href="admin/index.html" class="nav-admin-btn">⚙ Admin</a>
+    </div>
+  </div></div>
+</nav>
+
+<!-- ══ PAGE HERO ════════════════════════════════════════════ -->
+<section class="page-hero">
+  <div class="container">
+    <h1 class="page-hero-title">My Bookings</h1>
+    <p class="page-hero-sub">All your train ticket bookings in one place</p>
+  </div>
+</section>
+
+<!-- ══ MAIN ═════════════════════════════════════════════════ -->
+<main class="container" style="padding:var(--space-10) var(--space-6);max-width:860px;">
+
+  <!-- Summary row -->
+  <div class="grid-3" style="margin-bottom:var(--space-8);" id="bookingSummary"></div>
+
+  <!-- Tabs -->
+  <div class="bookings-tabs">
+    <button class="b-tab active" id="tab-all"       onclick="filterBookings('all')">All</button>
+    <button class="b-tab"        id="tab-confirmed"  onclick="filterBookings('Confirmed')">Confirmed</button>
+    <button class="b-tab"        id="tab-cancelled"  onclick="filterBookings('Cancelled')">Cancelled</button>
+    <button class="b-tab"        id="tab-completed"  onclick="filterBookings('Completed')">Completed</button>
+  </div>
+
+  <div id="bookingsList"></div>
+
+</main>
+
+<!-- Cancel Modal -->
+<div class="modal-overlay hidden" id="cancelModal">
+  <div class="modal" style="max-width:440px;">
+    <div style="text-align:center;margin-bottom:var(--space-6);">
+      <div style="font-size:3rem;">⚠️</div>
+      <h3 style="font-size:var(--text-xl);font-weight:800;margin-top:var(--space-3);">Cancel Ticket?</h3>
+      <p style="color:var(--gray-500);margin-top:var(--space-3);">This action triggers the <strong>trg_after_ticket_cancelled</strong> database trigger which restores the seat and initiates a refund. This cannot be undone.</p>
+    </div>
+    <div id="cancelTicketInfo" style="background:var(--gray-50);border-radius:var(--radius-lg);padding:var(--space-4);margin-bottom:var(--space-6);font-size:var(--text-sm);"></div>
+    <div style="display:flex;gap:var(--space-4);">
+      <button class="btn btn-outline w-full" style="justify-content:center;" onclick="closeCancelModal()">Keep Ticket</button>
+      <button class="btn btn-danger w-full" style="justify-content:center;" id="confirmCancelBtn" onclick="confirmCancel()">Yes, Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script>
+let allBookings = [];
+let currentFilter = 'all';
+let cancelPnr = null;
+
+document.addEventListener('DOMContentLoaded', () => {
+  window.addEventListener('scroll', () =>
+    document.getElementById('mainNav').classList.toggle('scrolled', window.scrollY > 20));
+  loadBookings();
+});
+
+function loadBookings() {
+  allBookings = RR.DB.getTickets().sort((a,b) => new Date(b.booked_at) - new Date(a.booked_at));
+  renderSummary();
+  renderBookings();
+}
+
+function renderSummary() {
+  const confirmed  = allBookings.filter(t => t.status === 'Confirmed').length;
+  const cancelled  = allBookings.filter(t => t.status === 'Cancelled').length;
+  const totalSpent = allBookings.filter(t => t.status !== 'Cancelled').reduce((s,t) => s + t.fare, 0);
+
+  document.getElementById('bookingSummary').innerHTML = `
+    <div class="card" style="padding:var(--space-5);">
+      <div style="font-size:var(--text-xs);color:var(--gray-500);font-weight:600;text-transform:uppercase;letter-spacing:.04em;">Total Bookings</div>
+      <div style="font-family:var(--font-heading);font-size:var(--text-3xl);font-weight:800;margin-top:4px;">${allBookings.length}</div>
+    </div>
+    <div class="card" style="padding:var(--space-5);">
+      <div style="font-size:var(--text-xs);color:var(--rr-green);font-weight:600;text-transform:uppercase;letter-spacing:.04em;">Confirmed</div>
+      <div style="font-family:var(--font-heading);font-size:var(--text-3xl);font-weight:800;margin-top:4px;color:var(--rr-green);">${confirmed}</div>
+    </div>
+    <div class="card" style="padding:var(--space-5);">
+      <div style="font-size:var(--text-xs);color:var(--rr-blue-700);font-weight:600;text-transform:uppercase;letter-spacing:.04em;">Total Spent</div>
+      <div style="font-family:var(--font-heading);font-size:var(--text-3xl);font-weight:800;margin-top:4px;color:var(--rr-blue-700);">${RR.formatCurrency(totalSpent)}</div>
+    </div>`;
+}
+
+function filterBookings(filter) {
+  currentFilter = filter;
+  document.querySelectorAll('.b-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById(`tab-${filter === 'all' ? 'all' : filter.toLowerCase()}`).classList.add('active');
+  renderBookings();
+}
+
+function renderBookings() {
+  const list = document.getElementById('bookingsList');
+  const filtered = currentFilter === 'all' ? allBookings : allBookings.filter(t => t.status === currentFilter);
+
+  if (filtered.length === 0) {
+    list.innerHTML = `
+      <div class="empty-state">
+        <div style="font-size:4rem;">🎫</div>
+        <h3 style="font-size:var(--text-xl);font-weight:700;margin:var(--space-4) 0;">No bookings found</h3>
+        <p style="color:var(--gray-500);margin-bottom:var(--space-6);">You have no ${currentFilter !== 'all' ? currentFilter.toLowerCase() : ''} bookings yet.</p>
+        <a href="search.html" class="btn btn-primary">Search Trains</a>
+      </div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(ticket => buildTicketCard(ticket)).join('');
+}
+
+function buildTicketCard(ticket) {
+  const train = RR.TRAINS.find(t => t.train_id === ticket.train_id);
+  const statusClass = { Confirmed:'badge-confirmed', Cancelled:'badge-cancelled', Completed:'badge-completed', Waitlisted:'badge-waitlisted' }[ticket.status];
+  const bookedDate  = new Date(ticket.booked_at).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
+
+  return `
+    <div class="ticket-card mb-6" id="ticket-${ticket.pnr_number}">
+      <div class="ticket-header">
+        <div>
+          <div style="font-size:var(--text-xs);opacity:.75;">PNR NUMBER</div>
+          <div class="ticket-pnr">${ticket.pnr_number}</div>
+        </div>
+        <span class="badge ${statusClass}" style="font-size:var(--text-sm);padding:6px 14px;">${ticket.status}</span>
+      </div>
+      <div class="ticket-body">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-4);">
+          <div>
+            <div style="font-family:var(--font-heading);font-size:var(--text-base);font-weight:800;">${train?.train_name || 'Train'}</div>
+            <div style="font-size:var(--text-xs);color:var(--gray-500);">🚂 ${train?.train_number}</div>
+          </div>
+          <div style="text-align:right;font-size:var(--text-xs);color:var(--gray-500);">Booked on ${bookedDate}</div>
+        </div>
+
+        <div class="ticket-route">
+          <div>
+            <div class="ticket-city">${ticket.source_code}</div>
+            <div style="font-size:var(--text-xs);color:var(--gray-500);">${RR.getStationName(ticket.source_code)}</div>
+          </div>
+          <div class="ticket-arrow" style="flex:1;text-align:center;font-size:1.5rem;">→</div>
+          <div style="text-align:right;">
+            <div class="ticket-city">${ticket.dest_code}</div>
+            <div style="font-size:var(--text-xs);color:var(--gray-500);">${RR.getStationName(ticket.dest_code)}</div>
+          </div>
+        </div>
+
+        <div class="ticket-details-grid">
+          <div><div class="ticket-detail-label">Journey Date</div><div class="ticket-detail-value">${ticket.journey_date}</div></div>
+          <div><div class="ticket-detail-label">Class</div><div class="ticket-detail-value">${ticket.coach_class}</div></div>
+          <div><div class="ticket-detail-label">Seat</div><div class="ticket-detail-value">${ticket.seat_number}</div></div>
+          <div><div class="ticket-detail-label">Fare</div><div class="ticket-detail-value">${RR.formatCurrency(ticket.fare)}</div></div>
+        </div>
+
+        ${ticket.status === 'Confirmed' ? `
+          <div style="margin-top:var(--space-5);display:flex;gap:var(--space-3);">
+            <button class="btn btn-danger btn-sm" onclick="openCancelModal('${ticket.pnr_number}')">✕ Cancel Ticket</button>
+            <button class="btn btn-outline btn-sm" onclick="printTicket('${ticket.pnr_number}')">🖨️ Print Ticket</button>
+          </div>` : ticket.status === 'Cancelled' ? `
+          <div style="margin-top:var(--space-4);padding:var(--space-3);background:var(--rr-red-lt);border-radius:var(--radius-md);">
+            <div style="font-size:var(--text-xs);color:var(--rr-red);font-weight:600;">✕ Cancelled — Refund initiated via <strong>trg_payment_on_ticket_cancel</strong> trigger</div>
+          </div>` : ''}
+      </div>
+    </div>`;
+}
+
+function openCancelModal(pnr) {
+  cancelPnr = pnr;
+  const ticket = allBookings.find(t => t.pnr_number === pnr);
+  const train  = RR.TRAINS.find(t => t.train_id === ticket?.train_id);
+  document.getElementById('cancelTicketInfo').innerHTML = `
+    <div><strong>PNR:</strong> ${pnr}</div>
+    <div><strong>Train:</strong> ${train?.train_name || 'N/A'}</div>
+    <div><strong>Route:</strong> ${ticket?.source_code} → ${ticket?.dest_code}</div>
+    <div><strong>Date:</strong> ${ticket?.journey_date}</div>
+    <div><strong>Refund:</strong> ${RR.formatCurrency(Math.round(ticket?.fare * 0.85))} (after 15% cancellation fee)</div>`;
+  document.getElementById('cancelModal').classList.remove('hidden');
+}
+function closeCancelModal() {
+  document.getElementById('cancelModal').classList.add('hidden');
+  cancelPnr = null;
+}
+function confirmCancel() {
+  if (!cancelPnr) return;
+  RR.DB.cancelTicket(cancelPnr);
+  closeCancelModal();
+  loadBookings();
+  showToast('Ticket cancelled. Refund will be processed in 3-5 business days.', 'success');
+}
+function printTicket(pnr) {
+  showToast('Ticket PDF downloaded (demo mode).', 'success');
+}
+document.getElementById('cancelModal').addEventListener('click', function(e){ if(e.target===this) closeCancelModal(); });
+
+function showToast(msg, type='info') {
+  const icons={success:'✅',error:'❌',warning:'⚠️',info:'ℹ️'};
+  const c=document.getElementById('toastContainer');
+  const t=document.createElement('div');
+  t.className=`toast ${type}`;
+  t.innerHTML=`<span>${icons[type]}</span><span>${msg}</span>`;
+  c.appendChild(t);
+  setTimeout(()=>t.remove(),4000);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manage Stations — Rail Radar Admin</title>
+  <link rel="stylesheet" href="../css/main.css" /><link rel="stylesheet" href="../css/admin.css" />
+</head>
+<body class="admin-body">
+<script src="../js/admin-auth.js"></script>
+<div class="admin-layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo"><div class="sidebar-logo-icon">🚂</div><div><div class="sidebar-brand">Rail Radar</div><div class="sidebar-brand-sub">Admin Command Center</div></div></div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-label">Overview</div>
+      <a href="index.html" class="sidebar-link"><span class="sidebar-link-icon">📊</span> Dashboard</a>
+      <div class="sidebar-section-label">Management</div>
+      <a href="trains.html"    class="sidebar-link"><span class="sidebar-link-icon">🚂</span> Manage Trains</a>
+      <a href="schedules.html" class="sidebar-link"><span class="sidebar-link-icon">📅</span> Schedules</a>
+      <a href="stations.html"  class="sidebar-link active"><span class="sidebar-link-icon">🏛️</span> Stations</a>
+      <a href="tickets.html"   class="sidebar-link"><span class="sidebar-link-icon">🎫</span> Tickets</a>
+      <div class="sidebar-section-label">System</div>
+      <a href="reports.html"   class="sidebar-link"><span class="sidebar-link-icon">📋</span> Reports</a>
+      <a href="../index.html"  class="sidebar-link"><span class="sidebar-link-icon">🌐</span> Passenger Portal</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="admin-user"><div class="admin-avatar" id="sidebarAvatar">RM</div><div><div class="admin-name" id="sidebarName">—</div><div class="admin-role" id="sidebarRole">—</div></div></div>
+      <button onclick="window.RR_AUTH.logout()" style="margin-top:12px;width:100%;padding:8px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.25);border-radius:8px;color:#f87171;font-size:var(--text-xs);font-weight:600;cursor:pointer;">🚪 Logout</button>
+    </div>
+  </aside>
+
+  <div class="admin-main">
+    <header class="admin-topbar">
+      <div class="topbar-title">🏛️ Manage Stations</div>
+      <div class="topbar-right">
+        <div class="topbar-time" id="liveTime">--:--</div>
+        <button class="admin-btn admin-btn-primary" onclick="openAddModal()">+ Add Station</button>
+      </div>
+    </header>
+
+    <main class="admin-content">
+      <!-- Zone Stats -->
+      <div class="kpi-grid" id="zoneStats"></div>
+
+      <!-- Search -->
+      <div class="admin-card" style="margin-bottom:var(--space-6);">
+        <div class="admin-card-body" style="display:flex;gap:var(--space-4);">
+          <input type="text" class="admin-form-input" id="stSearch" placeholder="Search by city or station name..." oninput="filterStations()" style="flex:1;" />
+          <select class="admin-form-input admin-form-select" id="zoneFilter" onchange="filterStations()" style="width:220px;">
+            <option value="">All Zones</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Stations Grid -->
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <div class="admin-card-title">Station Network</div>
+          <span class="admin-badge admin-badge-blue" id="stCount">20 stations</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="admin-table">
+            <thead><tr><th>Code</th><th>Station Name</th><th>City</th><th>State</th><th>Zone</th></tr></thead>
+            <tbody id="stationsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Add Station Modal -->
+<div class="modal-overlay hidden" id="addModal">
+  <div class="modal" style="background:var(--admin-surface);color:var(--admin-text);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-6);">
+      <h3 style="font-size:var(--text-xl);font-weight:800;color:var(--white);">Add New Station</h3>
+      <button onclick="closeAddModal()" style="color:var(--admin-muted);font-size:1.3rem;">✕</button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4);">
+      <div class="form-group"><label class="form-label" style="color:var(--admin-muted);">Station Code</label><input type="text" class="admin-form-input" id="new-code" placeholder="e.g. ALLP" maxlength="5" /></div>
+      <div class="form-group"><label class="form-label" style="color:var(--admin-muted);">Station Name</label><input type="text" class="admin-form-input" id="new-sname" placeholder="Full name" /></div>
+      <div class="form-group"><label class="form-label" style="color:var(--admin-muted);">City</label><input type="text" class="admin-form-input" id="new-city" placeholder="City" /></div>
+      <div class="form-group"><label class="form-label" style="color:var(--admin-muted);">State</label><input type="text" class="admin-form-input" id="new-state" placeholder="State" /></div>
+      <div class="form-group" style="grid-column:1/-1;"><label class="form-label" style="color:var(--admin-muted);">Railway Zone</label>
+        <select class="admin-form-input admin-form-select" id="new-zone">
+          <option>Northern</option><option>Western</option><option>Central</option><option>Eastern</option><option>Southern</option><option>South Western</option><option>South Central</option><option>North Western</option><option>West Central</option><option>North Central</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:flex;gap:var(--space-4);margin-top:var(--space-6);">
+      <button class="admin-btn admin-btn-ghost w-full" style="justify-content:center;" onclick="closeAddModal()">Cancel</button>
+      <button class="admin-btn admin-btn-primary w-full" style="justify-content:center;" onclick="addStation()">Add Station</button>
+    </div>
+    <div style="margin-top:var(--space-4);font-size:var(--text-xs);color:var(--admin-muted);">
+      💾 In production: calls <code style="color:var(--admin-accent);">POST /api/admin/stations</code> → executes <code>INSERT INTO Station ...</code>
+    </div>
+  </div>
+</div>
+
+<script src="../js/data.js"></script>
+<script>
+let displayStations = [...RR.STATIONS];
+document.addEventListener('DOMContentLoaded', () => {
+  setInterval(()=>{ document.getElementById('liveTime').textContent=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}); },1000);
+  populateZoneFilter(); renderZoneStats(); renderStations();
+});
+
+function populateZoneFilter() {
+  const zones = [...new Set(RR.STATIONS.map(s=>s.zone))].sort();
+  const sel = document.getElementById('zoneFilter');
+  zones.forEach(z => { const o=document.createElement('option'); o.value=z; o.textContent=z; sel.appendChild(o); });
+}
+function renderZoneStats() {
+  const zones = [...new Set(RR.STATIONS.map(s=>s.zone))];
+  const colors = ['accent-orange','accent-blue','accent-green','accent-purple','accent-orange','accent-blue'];
+  document.getElementById('zoneStats').style.gridTemplateColumns = 'repeat(3,1fr)';
+  document.getElementById('zoneStats').innerHTML = zones.slice(0,6).map((z,i) => `
+    <div class="kpi-card ${colors[i%colors.length]}">
+      <div class="kpi-label">${z}</div>
+      <div class="kpi-value">${RR.STATIONS.filter(s=>s.zone===z).length}</div>
+      <span class="kpi-change" style="background:rgba(255,255,255,.1);color:var(--admin-muted);">stations</span>
+    </div>`).join('');
+}
+function filterStations() {
+  const q = document.getElementById('stSearch').value.toLowerCase();
+  const z = document.getElementById('zoneFilter').value;
+  displayStations = RR.STATIONS.filter(s =>
+    (!q || s.city.toLowerCase().includes(q) || s.station_name.toLowerCase().includes(q) || s.station_code.toLowerCase().includes(q)) &&
+    (!z || s.zone === z)
+  );
+  renderStations();
+}
+function renderStations() {
+  document.getElementById('stCount').textContent = `${displayStations.length} stations`;
+  const zoneColors = { 'Northern':'admin-badge-blue','Western':'admin-badge-orange','Central':'admin-badge-green','Eastern':'admin-badge-blue','Southern':'admin-badge-green','South Western':'admin-badge-green','South Central':'admin-badge-orange','North Western':'admin-badge-blue','West Central':'admin-badge-orange' };
+  document.getElementById('stationsBody').innerHTML = displayStations.map(s => `
+    <tr>
+      <td><span style="font-family:var(--font-heading);font-weight:800;color:var(--admin-accent);letter-spacing:.04em;">${s.station_code}</span></td>
+      <td style="color:var(--white);font-weight:600;">${s.station_name}</td>
+      <td style="color:var(--admin-text);">${s.city}</td>
+      <td style="color:var(--admin-muted);">${s.state}</td>
+      <td><span class="admin-badge ${zoneColors[s.zone]||'admin-badge-gray'}">${s.zone}</span></td>
+    </tr>`).join('');
+}
+function openAddModal()  { document.getElementById('addModal').classList.remove('hidden'); }
+function closeAddModal() { document.getElementById('addModal').classList.add('hidden'); }
+function addStation() {
+  const code  = document.getElementById('new-code').value.trim().toUpperCase();
+  const sname = document.getElementById('new-sname').value.trim();
+  const city  = document.getElementById('new-city').value.trim();
+  if (!code||!sname||!city) { alert('All fields are required.'); return; }
+  RR.STATIONS.push({ station_id:RR.STATIONS.length+1, station_code:code, station_name:sname, city, state:document.getElementById('new-state').value, zone:document.getElementById('new-zone').value });
+  closeAddModal(); filterStations(); renderZoneStats();
+}
+document.getElementById('addModal').addEventListener('click',function(e){if(e.target===this)closeAddModal();});
+</script>
+</body>
+</html>
