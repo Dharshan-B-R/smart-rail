@@ -28,7 +28,7 @@ from routes.admin_api import admin_bp
 load_dotenv()
 
 app = Flask(__name__)
-app.secret_key = os.getenv("SECRET_KEY", "")
+app.secret_key = os.getenv("SECRET_KEY")
 
 # Allow cross-origin requests from the frontend (file:// or localhost)
 CORS(app, resources={r"/api/*": {"origins": "*"}})
