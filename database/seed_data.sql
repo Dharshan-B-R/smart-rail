@@ -3,7 +3,7 @@
 --  Run AFTER schema.sql and triggers.sql
 -- ============================================================
 
-USE RailRadarDB;
+USE SmartRailDB;
 
 -- ============================================================
 --  STATIONS (20 major Indian railway stations)
