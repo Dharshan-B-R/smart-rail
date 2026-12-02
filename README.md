@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="images/hero_train_bg.png" alt="Rail Radar Banner" width="100%" />
+  <img src="images/hero_train_bg.png" alt="SmartRail Banner" width="100%" />
 </p>
 
-<h1 align="center">🚂 Rail Radar</h1>
+<h1 align="center">🚂 SmartRail</h1>
 
 <p align="center">
   <strong>A full-stack Indian Railway Ticket Booking & Management System</strong><br/>
@@ -37,7 +37,7 @@
 
 ## 🌟 Overview
 
-**Rail Radar** is a comprehensive railway ticket booking system built as a DBMS course project. It features a **passenger portal** for searching trains, booking tickets, and checking PNR status, alongside a **secure admin dashboard** for managing trains, schedules, stations, and viewing analytics.
+**SmartRail** is a comprehensive railway ticket booking system built as a DBMS course project. It features a **passenger portal** for searching trains, booking tickets, and checking PNR status, alongside a **secure admin dashboard** for managing trains, schedules, stations, and viewing analytics.
 
 The system demonstrates key database concepts:
 - **BCNF Normalization** across 7 tables

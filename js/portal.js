@@ -1,5 +1,5 @@
 /**
- * RAIL RADAR — Portal (Home Page) Logic
+ * SmartRail — Portal (Home Page) Logic
  */
 
 document.addEventListener('DOMContentLoaded', () => {

@@ -1,4 +1,4 @@
-"""RAIL RADAR — Booking Routes (with ACID transaction via stored procedure)"""
+"""SmartRail — Booking Routes (with ACID transaction via stored procedure)"""
 from flask import Blueprint, request, jsonify
 import db, random, string
 

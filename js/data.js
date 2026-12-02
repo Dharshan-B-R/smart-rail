@@ -1,5 +1,5 @@
 /**
- * RAIL RADAR — Mock Data Layer
+ * SmartRail — Mock Data Layer
  * Mirrors the RailRadarDB schema exactly.
  * Used for demo mode (no backend required).
  *

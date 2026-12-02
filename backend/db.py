@@ -1,5 +1,5 @@
 """
-RAIL RADAR — MySQL Connection Helper
+SmartRail — MySQL Connection Helper
 Uses mysql-connector-python with a simple connection pool.
 """
 

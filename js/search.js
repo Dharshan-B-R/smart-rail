@@ -1,5 +1,5 @@
 /**
- * RAIL RADAR — Search Page Logic
+ * SmartRail — Search Page Logic
  * Implements SQL-equivalent: SELECT * FROM Active_Schedules WHERE source_code=? AND dest_code=? AND journey_date=?
  */
 

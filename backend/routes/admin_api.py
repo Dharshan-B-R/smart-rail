@@ -1,4 +1,4 @@
-"""RAIL RADAR — Admin API Routes"""
+"""SmartRail — Admin API Routes"""
 from flask import Blueprint, request, jsonify
 import db
 

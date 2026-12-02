@@ -1,7 +1,7 @@
 -- ============================================================
---  RAIL RADAR — RailRadarDB Schema
+--  SmartRail — RailRadarDB Schema
 --  Normalized to BCNF | MySQL 8.0+
---  Author: Rail Radar DBMS Project
+--  Author: SmartRail DBMS Project
 -- ============================================================
 
 DROP DATABASE IF EXISTS RailRadarDB;

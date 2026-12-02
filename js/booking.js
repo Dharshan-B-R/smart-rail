@@ -1,5 +1,5 @@
 /**
- * RAIL RADAR — Booking Page Logic
+ * SmartRail — Booking Page Logic
  * Simulates: sp_book_ticket (START TRANSACTION → SELECT FOR UPDATE → INSERT Ticket → INSERT Payment → COMMIT)
  */
 

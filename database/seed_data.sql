@@ -1,5 +1,5 @@
 -- ============================================================
---  RAIL RADAR — Seed Data (Indian Railways)
+--  SmartRail — Seed Data (Indian Railways)
 --  Run AFTER schema.sql and triggers.sql
 -- ============================================================
 

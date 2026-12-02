@@ -1,5 +1,5 @@
 -- ============================================================
---  RAIL RADAR — Key Analytical Queries
+--  SmartRail — Key Analytical Queries
 --  Used by the Admin Dashboard
 -- ============================================================
 

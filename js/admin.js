@@ -1,5 +1,5 @@
 /**
- * RAIL RADAR — Admin Dashboard Logic
+ * SmartRail — Admin Dashboard Logic
  * Renders all charts, live train table, network map, maintenance schedule.
  */
 

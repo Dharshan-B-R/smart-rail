@@ -1,9 +1,9 @@
-RAIL RADAR — Project Documentation
+SmartRail — Project Documentation
 ====================================
 
 1. Overview
 -----------
-Rail Radar is a train ticket booking system (DBMS project) that demonstrates normalization (BCNF), ACID transactions, triggers, stored procedures, views, and pessimistic locking using MySQL 8.0 + Python Flask + HTML/CSS/JS.
+SmartRail is a train ticket booking system (DBMS project) that demonstrates normalization (BCNF), ACID transactions, triggers, stored procedures, views, and pessimistic locking using MySQL 8.0 + Python Flask + HTML/CSS/JS.
 
 
 2. Folder Structure

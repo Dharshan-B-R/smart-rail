@@ -1,5 +1,5 @@
 /**
- * RAIL RADAR — Admin Auth Guard
+ * SmartRail — Admin Auth Guard
  * Include this script FIRST on every admin page.
  * Redirects to login if no valid session found.
  */

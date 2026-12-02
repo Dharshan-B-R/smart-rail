@@ -1,5 +1,5 @@
 """
-RAIL RADAR — Flask Backend Application
+SmartRail — Flask Backend Application
 Connect to MySQL RailRadarDB and serve REST API endpoints.
 
 Setup:
@@ -41,12 +41,12 @@ app.register_blueprint(admin_bp,    url_prefix="/api/admin")
 
 @app.route("/")
 def index():
-    return {"message": "RAIL RADAR API is running.", "version": "1.0.0"}
+    return {"message": "SmartRail API is running.", "version": "1.0.0"}
 
 
 if __name__ == "__main__":
     print("=" * 55)
-    print("  RAIL RADAR Backend Server")
+    print("  SmartRail Backend Server")
     print("  Running on http://localhost:5000")
     print("=" * 55)
     app.run(debug=True, host="0.0.0.0", port=5000)
