@@ -1,15 +1,15 @@
 -- ============================================================
---  SmartRail — RailRadarDB Schema
+--  SmartRail — SmartRailDB Schema
 --  Normalized to BCNF | MySQL 8.0+
 --  Author: SmartRail DBMS Project
 -- ============================================================
 
-DROP DATABASE IF EXISTS RailRadarDB;
-CREATE DATABASE RailRadarDB
+DROP DATABASE IF EXISTS SmartRailDB;
+CREATE DATABASE SmartRailDB
     CHARACTER SET utf8mb4
     COLLATE utf8mb4_unicode_ci;
 
-USE RailRadarDB;
+USE SmartRailDB;
 
 -- ============================================================
 --  TABLE 1: Station
