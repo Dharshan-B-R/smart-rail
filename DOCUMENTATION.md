@@ -9,7 +9,7 @@ SmartRail is a train ticket booking system (DBMS project) that demonstrates norm
 ## 2. Folder Structure
 
 ```
-RailRadar/
+SmartRail/
 ├── index.html, search.html, booking.html, my-bookings.html   # Public pages
 ├── admin/          # Protected admin portal (login, dashboard, trains, stations, schedules, tickets, reports)
 ├── js/             # data.js, search.js, booking.js, admin.js, portal.js, admin-auth.js
@@ -57,7 +57,7 @@ Wraps the entire booking in one transaction: `START TRANSACTION → SELECT FOR U
 ## 4. How the Database Connects to the Website
 
 ```
-Browser (HTML/JS)  ──fetch()──►  Flask API (localhost:5000)  ──db.py──►  MySQL (RailRadarDB)
+Browser (HTML/JS)  ──fetch()──►  Flask API (localhost:5000)  ──db.py──►  MySQL (SmartRailDB)
 ```
 
 1. **`.env` file** stores DB credentials (host, port, user, password, database name)
