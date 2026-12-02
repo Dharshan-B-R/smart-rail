@@ -3,7 +3,7 @@
 --  Used by the Admin Dashboard
 -- ============================================================
 
-USE RailRadarDB;
+USE SmartRailDB;
 
 -- 1. Total revenue this month
 SELECT
