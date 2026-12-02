@@ -1,6 +1,6 @@
 """
 SmartRail — Flask Backend Application
-Connect to MySQL RailRadarDB and serve REST API endpoints.
+Connect to MySQL SmartRailDB and serve REST API endpoints.
 
 Setup:
   pip install -r requirements.txt
@@ -12,8 +12,8 @@ Setup:
   DB_PORT=3306
   DB_USER=root
   DB_PASSWORD=your_password
-  DB_NAME=RailRadarDB
-  SECRET_KEY=railradar_secret_2025
+  DB_NAME=SmartRailDB
+  SECRET_KEY=
 """
 
 import os
@@ -28,7 +28,7 @@ from routes.admin_api import admin_bp
 load_dotenv()
 
 app = Flask(__name__)
-app.secret_key = os.getenv("SECRET_KEY", "railradar_secret_2025")
+app.secret_key = os.getenv("SECRET_KEY", "")
 
 # Allow cross-origin requests from the frontend (file:// or localhost)
 CORS(app, resources={r"/api/*": {"origins": "*"}})
