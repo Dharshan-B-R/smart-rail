@@ -106,7 +106,7 @@ Secure, animated login page with credential validation and session management.
 ## 📂 Project Structure
 
 ```
-RailRadar/
+SmartRail/
 │
 ├── index.html                # 🏠 Home page — hero, search widget, popular routes
 ├── search.html               # 🔍 Search results — direct + connecting trains
@@ -315,8 +315,8 @@ Just open `index.html` in a modern browser — the app works fully client-side w
 
 ```bash
 # Clone the repository
-git clone https://github.com/ritvik-37/RailRadar.git
-cd rail-radar
+git clone https://github.com/Dharshan-B-R/smart-rail.git
+cd smart-rail
 
 # Open in browser
 start index.html        # Windows
@@ -341,7 +341,7 @@ pip install -r requirements.txt
 # DB_PORT=3306
 # DB_USER=root
 # DB_PASSWORD=your_password
-# DB_NAME=RailRadarDB
+# DB_NAME=SmartRailDB
 # SECRET_KEY=your_secret_key
 
 python app.py     # Starts Flask on http://localhost:5000
@@ -351,23 +351,19 @@ python app.py     # Starts Flask on http://localhost:5000
 
 ---
 
-## 🔐 Admin Credentials
+## 🔐 Admin Access
 
-Access the admin panel via the **⚙ Admin** button on the portal or navigate to `admin/login.html`.
-
-| Role | Username | Password |
-|------|----------|----------|
-| Super Admin | `admin` | `railradar@2025` |
-| Station Manager | `station_mgr` | `station@123` |
+Open `admin/login.html` to access the administration portal. Configure administrator authentication locally; do not publish real passwords or secret keys in this repository.
 
 ---
 
 ## 👤 Author
 
-**Ritvik Raj**
+**B R Dharshan**
 
 - DBMS Course Project
-- Built with ❤️ using MySQL, Flask, and Vanilla JavaScript
+- Information Science and Engineering student project
+- Built using MySQL, Flask, HTML, CSS, and JavaScript
 
 ---
 
