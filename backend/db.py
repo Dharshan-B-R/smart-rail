@@ -12,13 +12,13 @@ load_dotenv()
 
 # Connection pool (5 connections)
 _pool = pooling.MySQLConnectionPool(
-    pool_name="railradar_pool",
+    pool_name="smartrail_pool",
     pool_size=5,
     host=os.getenv("DB_HOST", "localhost"),
     port=int(os.getenv("DB_PORT", 3306)),
     user=os.getenv("DB_USER", "root"),
     password=os.getenv("DB_PASSWORD", ""),
-    database=os.getenv("DB_NAME", "RailRadarDB"),
+    database=os.getenv("DB_NAME", "SmartRailDB"),
     autocommit=False,
     charset="utf8mb4",
 )
