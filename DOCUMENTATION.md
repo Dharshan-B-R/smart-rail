@@ -94,12 +94,7 @@ Browser (HTML/JS)  ──fetch()──►  Flask API (localhost:5000)  ──db.
 
 ## 6. Admin Portal
 
-Protected by `admin-auth.js` — checks `sessionStorage` on every page load, redirects to `login.html` if no session exists.
-
-| Credentials | |
-|---|---|
-| `admin` / `railradar@2025` | Super Admin |
-| `station_mgr` / `station@123` | Station Manager |
+The current college-project demo uses a browser-side session check in `admin-auth.js`. This is suitable only for local demonstration and is not production-grade authentication. Do not use real passwords or expose private credentials in the repository.
 
 ---
 
