@@ -3,7 +3,7 @@
 --  Run AFTER schema.sql
 -- ============================================================
 
-USE RailRadarDB;
+USE SmartRailDB;
 
 DELIMITER $$
 
